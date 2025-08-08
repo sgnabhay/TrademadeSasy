@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TrademadeSasy (RAW)</title>
+  <link rel="stylesheet" href="assets/styles.css"/>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>TrademadeSasy</h1>
+        <small class="tag">RAW • Private</small>
+      </div>
+      <div class="balances">
+        <div>Fake Balance: <b id="fake-balance">₹1000000</b></div>
+        <div>Today's P/L: <b id="daily-pl">₹0</b></div>
+      </div>
+      <div class="actions">
+        <label class="switch">
+          <input id="autoRefresh" type="checkbox" checked />
+          <span class="slider"></span>
+        </label>
+        <span class="switch-label">Auto-refresh (30s)</span>
+        <button id="refreshBtn">Refresh Now</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button data-tab="dashboard" class="active">Dashboard</button>
+      <button data-tab="charts">Charts</button>
+      <button data-tab="signals">Signals</button>
+      <button data-tab="news">News</button>
+      <button data-tab="reports">Reports</button>
+    </nav>
+
+    <main>
+      <!-- Dashboard -->
+      <section id="dashboard" class="tab active">
+        <div class="card grid-2">
+          <div>
+            <h3>Quick Stats</h3>
+            <ul id="quick-stats">
+              <li>Total Signals: <b id="stat-signals">0</b></li>
+              <li>Win Rate: <b id="stat-winrate">0%</b></li>
+              <li>Best Pattern: <b id="stat-bestpattern">—</b></li>
+            </ul>
+            <div class="pressure">
+              <div class="meter">
+                <div id="pressure-fill"></div>
+              </div>
+              <div class="pressure-label"><span id="buy-pct">50</span>% Buy • <span id="sell-pct">50</span>% Sell</div>
+            </div>
+          </div>
+          <div>
+            <h3>Recent Highlights</h3>
+            <ul id="highlights"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section id="charts" class="tab">
+        <div class="card">
+          <div class="row">
+            <div>
+              <label for="symbol">Symbol</label>
+              <select id="symbol">
+                <option value="OANDA:XAUUSD">XAUUSD</option>
+                <option value="OANDA:XAGUSD">XAGUSD</option>
+                <option value="OANDA:EURUSD">EURUSD</option>
+                <option value="OANDA:AUDUSD">AUDUSD</option>
+                <option value="OANDA:GBPJPY">GBPJPY</option>
+              </select>
+            </div>
+            <div>
+              <label for="interval">Timeframe</label>
+              <select id="interval">
+                <option value="1">1m</option>
+                <option value="5" selected>5m</option>
+                <option value="15">15m</option>
+                <option value="60">1h</option>
+                <option value="D">1D</option>
+              </select>
+            </div>
+            <div class="ghost">
+              <button id="openTV">Open in TradingView</button>
+            </div>
+          </div>
+
+          <!-- TradingView Widget Placeholder -->
+          <div class="tvwrapper">
+            <iframe id="tvframe" title="TradingView"
+              src="https://s.tradingview.com/widgetembed/?symbol=OANDA:XAUUSD&interval=5&hidesidetoolbar=1&symboledit=1&saveimage=0&hideideas=1&studies=[]&theme=dark"
+              loading="lazy"></iframe>
+          </div>
+
+          <div class="row">
+            <button id="simulateBuy">Simulate BUY</button>
+            <button id="simulateSell">Simulate SELL</button>
+            <span class="muted">(* Uses fake balance and logs result against TP/SL)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Signals -->
+      <section id="signals" class="tab">
+        <div class="card">
+          <div class="row">
+            <div>
+              <label>Filter Pattern</label>
+              <select id="filterPattern">
+                <option value="ALL">All</option>
+                <option>Morning Star</option>
+                <option>Evening Star</option>
+                <option>Doji</option>
+                <option>Engulfing</option>
+                <option>Hammer</option>
+                <option>Shooting Star</option>
+                <option>W-Pattern</option>
+                <option>M-Pattern</option>
+              </select>
+            </div>
+            <div>
+              <label>Result</label>
+              <select id="filterResult">
+                <option value="ALL">All</option>
+                <option value="WIN">Win</option>
+                <option value="LOSS">Loss</option>
+                <option value="OPEN">Open</option>
+              </select>
+            </div>
+            <div class="ghost">
+              <button id="exportCSV">Export CSV</button>
+              <button id="exportJSON">Export JSON</button>
+            </div>
+          </div>
+
+          <table class="table" id="signalsTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>Signal</th>
+                <th>Pattern</th>
+                <th>TP</th>
+                <th>SL</th>
+                <th>ChatGPT</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- News -->
+      <section id="news" class="tab">
+        <div class="card">
+          <h3>Upcoming Events</h3>
+          <table class="table" id="newsTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Impact</th>
+                <th>Previous</th>
+                <th>Forecast</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="muted">*Static sample data in RAW build. Live feed will be connected in hosted release.</p>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="tab">
+        <div class="card">
+          <h3>Performance Summary</h3>
+          <div class="row">
+            <div>Total Trades: <b id="rep-total">0</b></div>
+            <div>Wins: <b id="rep-wins">0</b></div>
+            <div>Losses: <b id="rep-loss">0</b></div>
+            <div>Win Rate: <b id="rep-winrate">0%</b></div>
+          </div>
+          <div class="row">
+            <button id="downloadReport">Download JSON Report</button>
+          </div>
+          <div id="reportPreview" class="muted"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>TrademadeSasy RAW • Built for private testing • © 2025</span>
+    </footer>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
